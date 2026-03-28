@@ -1,47 +1,44 @@
 import streamlit as st
 import pandas as pd
-import mysql.connector
-
-# DB connection
-conn = mysql.connector.connect(
-    host="localhost",
-    user="root",
-    password="root",   # 🔴 change this
-    database="fund_db"
-)
 
 # Load data
-df = pd.read_sql("SELECT * FROM funds", conn)
+df = pd.read_csv("data/cleaned_funds.csv")
 
-# UI
+# Title
 st.title("📊 Mutual Fund Analysis App")
-st.markdown("### Analyze Fund Performance")
+st.markdown("### Analyze Mutual Fund Performance Easily")
 
-# Show data
-st.subheader("Dataset")
+# Show dataset
+st.subheader("📄 Dataset")
 st.dataframe(df)
 
-# Filter
+# Filter by category
+st.subheader("🔍 Filter by Category")
 category = st.selectbox("Select Category", df["category"].unique())
 filtered = df[df["category"] == category]
 
-st.subheader("Filtered Data")
 st.dataframe(filtered)
 
 # Chart
-st.subheader("Returns Chart")
+st.subheader("📊 Returns Chart")
 st.bar_chart(filtered["returns"])
 
-# Top 5
-st.subheader("Top 5 Funds")
+# Top 5 funds
+st.subheader("🏆 Top 5 Funds")
 top = df.sort_values(by="returns", ascending=False).head(5)
 st.dataframe(top)
 
-# Avg return
-st.subheader("Average Return by Category")
-st.bar_chart(df.groupby("category")["returns"].mean())
+# Average return by category
+st.subheader("📈 Average Return by Category")
+avg = df.groupby("category")["returns"].mean()
+st.bar_chart(avg)
 
 # Insights
-st.subheader("Insights")
-st.write("Equity funds give higher returns.")
-st.write("Debt funds are more stable.")
+st.subheader("💡 Insights")
+st.write("• Equity funds generally provide higher returns.")
+st.write("• Debt funds are more stable with lower risk.")
+st.write("• Hybrid funds balance risk and return.")
+
+# Footer
+st.markdown("---")
+st.markdown("Built using Streamlit, Python, and Data Analysis 🚀")
